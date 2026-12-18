@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menu & WhatsApp Order</title>
+<meta name="claude:search" content="A mobile restaurant page that guests open by scanning a QR code. They choose to order food, get delivery, or book a table. Orders and booking requests go to the restaurant on WhatsApp. After ordering, guests unlock a reward by sharing the restaurant on WhatsApp status and Facebook with a referral code. Also called a digital menu or QR code menu ordering page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1F5F0;--surface:#FFFFFF;--ink:#14231B;--muted:#5C6B62;--line:#D8E0D9;--brand:#0F4C4C;--on-brand:#FFFFFF;--accent:#F2B705;--on-accent:#14231B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1713;--surface:#16231D;--ink:#EAF1EC;--muted:#93A59A;--line:#264034;--brand:#3FB5A5;--on-brand:#06201C;--accent:#F2B705;--on-accent:#14231B}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1713;--surface:#16231D;--ink:#EAF1EC;--muted:#93A59A;--line:#264034;--brand:#3FB5A5;--on-brand:#06201C;--accent:#F2B705;--on-accent:#14231B}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 60px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;padding-bottom:96px}
+h1,h2{font-family:"Bricolage Grotesque","DM Sans",sans-serif;margin:0;letter-spacing:-.02em}
+header{padding:28px 20px 12px;max-width:640px;margin:0 auto}
+h1{font-size:2.2rem;font-weight:800;line-height:1.05}
+header p{margin:6px 0 0;color:var(--muted)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav div{display:flex;gap:8px;overflow-x:auto;padding:10px 20px;max-width:640px;margin:0 auto;scrollbar-width:none}
+nav a{flex:none;padding:7px 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:.92rem}
+nav a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav a.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+main{max-width:640px;margin:0 auto;padding:0 20px}
+section{padding-top:22px}
+h2{font-size:1.35rem;font-weight:600;margin-bottom:6px}
+.item{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.item b{font-weight:700}
+.item small{display:block;color:var(--muted);font-size:.88rem;margin-top:2px}
+.price{font-weight:500;margin-top:4px}
+.add,.qty button{border:0;font:inherit;cursor:pointer}
+.add{background:var(--accent);color:var(--on-accent);font-weight:700;padding:8px 18px;border-radius:99px;flex:none}
+.qty{display:flex;align-items:center;gap:4px;flex:none;background:var(--brand);color:var(--on-brand);border-radius:99px}
+.qty button{background:none;color:inherit;width:36px;height:36px;font-size:1.25rem}
+.qty span{min-width:20px;text-align:center;font-weight:700}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:none;z-index:6}
+#bar button{display:flex;justify-content:space-between;width:100%;max-width:608px;margin:0 auto;background:var(--brand);color:var(--on-brand);border:0;border-radius:14px;padding:15px 18px;font:700 1rem "DM Sans",sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:10;align-items:flex-end}
+#sheet.open{display:flex}
+.panel{background:var(--surface);width:100%;max-width:640px;margin:0 auto;border-radius:20px 20px 0 0;max-height:92%;overflow-y:auto;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0}
+label{display:block;font-weight:500;margin:14px 0 4px;font-size:.92rem}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px}
+.total{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-weight:700;font-size:1.1rem}
+.send{width:100%;margin-top:18px;background:#25D366;color:#06301A;border:0;border-radius:14px;padding:15px;font:700 1rem "DM Sans",sans-serif;cursor:pointer}
+.send:disabled{opacity:.5;cursor:not-allowed}
+.ghost{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;float:right;padding:4px}
+#err{color:#C0392B;font-size:.9rem;min-height:1.2em;margin:8px 0 0}
+.alt{width:100%;margin-top:10px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:13px;font:700 1rem "DM Sans",sans-serif;cursor:pointer}
+.code{background:var(--bg);border:1px dashed var(--brand);border-radius:12px;padding:12px;text-align:center;margin:12px 0}
+.code b{display:block;font:800 1.8rem "Bricolage Grotesque",sans-serif;letter-spacing:.08em}
+.steps{padding-left:20px;color:var(--muted);margin:8px 0 0}
+.fine{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+.opt{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:12px;font:inherit;color:var(--ink);cursor:pointer}
+.opt b{display:block;font:600 1.2rem "Bricolage Grotesque",sans-serif}
+.opt span{color:var(--muted);font-size:.92rem}
+.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.back{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="rname"></h1>
+  <p id="rtag"></p>
+</header>
+<div id="home" class="wrap">
+  <button class="opt" data-go="dine"><b>Order food now</b><span>Dine in. Pick dishes and send your table number.</span></button>
+  <button class="opt" data-go="delivery"><b>Delivery</b><span>Get your food delivered to your address.</span></button>
+  <button class="opt" data-go="book"><b>Book a table</b><span>Choose a date and time. We confirm on WhatsApp.</span></button>
+</div>
+<div id="book" class="wrap" hidden>
+  <button class="back">Back</button>
+  <h2>Book a table</h2>
+  <label for="bname">Your name</label><input id="bname" autocomplete="name">
+  <label for="bdate">Date</label><input id="bdate" type="date">
+  <label for="btime">Time</label><input id="btime" type="time">
+  <label for="bguests">Number of guests</label><input id="bguests" type="number" min="1" inputmode="numeric">
+  <label for="bnote">Notes (birthday, high chair)</label><textarea id="bnote" rows="2"></textarea>
+  <p id="berr" style="color:#C0392B;font-size:.9rem;min-height:1.2em;margin:8px 0 0" role="alert"></p>
+  <button class="send" id="bsend">Send booking request on WhatsApp</button>
+  <p class="fine" id="bdone" hidden></p>
+</div>
+<div id="menuwrap" hidden>
+<div class="wrap"><button class="back">Back</button></div>
+<nav><div id="tabs"></div></nav>
+<main id="menu"></main>
+</div>
+<div id="bar"><button id="open"><span id="cnt"></span><span id="sub"></span></button></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Your order">
+  <div class="panel" id="opanel">
+    <button class="ghost" id="close" aria-label="Close">Close</button>
+    <h2>Your order</h2>
+    <div id="lines"></div>
+    <div class="row total"><span>Total</span><span id="total"></span></div>
+    <label for="name">Your name</label><input id="name" autocomplete="name">
+    <div id="tblWrap"><label for="table">Table number</label><input id="table" inputmode="numeric"></div>
+    <div id="addrWrap" hidden><label for="addr">Delivery address and landmark</label><textarea id="addr" rows="2"></textarea></div>
+    <label for="note">Notes (allergies, spice level)</label><textarea id="note" rows="2"></textarea>
+    <p id="err" role="alert"></p>
+    <button class="send" id="send">Send order on WhatsApp</button>
+  </div>
+  <div class="panel" id="rpanel" style="display:none">
+    <button class="ghost" id="rdone">Done</button>
+    <h2>Order sent. Unlock your reward.</h2>
+    <p id="rtext"></p>
+    <div class="code"><span>Your referral code</span><b id="rcode"></b></div>
+    <ol class="steps">
+      <li>Share us on your WhatsApp status (choose My status) and on Facebook.</li>
+      <li>Take a screenshot of your post.</li>
+      <li>Attach the screenshot in our WhatsApp chat to claim.</li>
+    </ol>
+    <button class="send" id="shWA">Share on WhatsApp</button>
+    <button class="alt" id="shFB">Share on Facebook</button>
+    <button class="alt" id="cp">Copy share text</button>
+    <button class="alt" id="claim">Send screenshot to claim reward</button>
+    <p class="fine" id="rrules"></p>
+  </div>
+</div>
+
+<script>
+/* ===== EDIT THIS SECTION ===== */
+const CONFIG = {
+  name: "Your Restaurant",
+  tagline: "Scan, choose, send. We start cooking when your order arrives.",
+  whatsapp: "9769410602",   // restaurant number: country code + number, digits only
+  currency: "$",
+  reward: "a free dessert on your next visit",
+  validDays: 7,
+  bookingWhatsapp: "",   // optional separate number for table bookings; leave empty to use the main number
+  advanceNote: "An advance payment may be asked to hold the table."
+};
+const MENU = [
+  {cat:"Starters", items:[
+    {n:"Crispy Calamari", d:"Lemon aioli", p:9.5},
+    {n:"Tomato Bruschetta", d:"Basil, garlic, olive oil", p:7},
+    {n:"Chicken Wings", d:"Smoked chili glaze", p:10}]},
+  {cat:"Mains", items:[
+    {n:"Margherita Pizza", d:"Mozzarella, basil", p:13},
+    {n:"Grilled Salmon", d:"Greens, lemon butter", p:19},
+    {n:"Beef Burger", d:"Cheddar, pickles, fries", p:15},
+    {n:"Mushroom Risotto", d:"Parmesan", p:14}]},
+  {cat:"Desserts", items:[
+    {n:"Chocolate Brownie", d:"Vanilla ice cream", p:7},
+    {n:"Cheesecake", d:"Berry compote", p:7.5}]},
+  {cat:"Drinks", items:[
+    {n:"Fresh Lemonade", d:"", p:4},
+    {n:"Iced Coffee", d:"", p:4.5},
+    {n:"Sparkling Water", d:"", p:3}]}
+];
+/* ============================= */
+
+const cart = {};            // id -> qty
+const all = [];             // flat items
+const $ = id => document.getElementById(id);
+const money = v => CONFIG.currency + (Math.round(v*100)/100).toFixed(2).replace(/\.00$/,"");
+
+document.title = CONFIG.name + " – Menu";
+$("rname").textContent = CONFIG.name;
+$("rtag").textContent = CONFIG.tagline;
+
+MENU.forEach((c,ci)=>c.items.forEach((it,ii)=>{it.id=ci+"-"+ii;all.push(it)}));
+
+function render(){
+  $("tabs").innerHTML = MENU.map((c,i)=>`<a href="#c${i}" data-i="${i}">${c.cat}</a>`).join("");
+  $("menu").innerHTML = MENU.map((c,ci)=>`<section id="c${ci}"><h2>${c.cat}</h2>${c.items.map(it=>`
+    <div class="item"><div><b>${it.n}</b>${it.d?`<small>${it.d}</small>`:""}<div class="price">${money(it.p)}</div></div>
+    <div data-ctl="${it.id}"></div></div>`).join("")}</section>`).join("");
+  all.forEach(updateCtl);
+}
+function updateCtl(it){
+  const el = document.querySelector(`[data-ctl="${it.id}"]`), q = cart[it.id]||0;
+  el.innerHTML = q
+    ? `<div class="qty"><button data-d="-1" data-id="${it.id}" aria-label="Remove one ${it.n}">−</button><span>${q}</span><button data-d="1" data-id="${it.id}" aria-label="Add one ${it.n}">+</button></div>`
+    : `<button class="add" data-d="1" data-id="${it.id}">Add</button>`;
+}
+function change(id,d){
+  cart[id] = Math.max(0,(cart[id]||0)+d);
+  if(!cart[id]) delete cart[id];
+  updateCtl(all.find(x=>x.id===id)); summary();
+  if($("sheet").classList.contains("open")) lines();
+}
+const entries = () => Object.keys(cart).map(id=>({it:all.find(x=>x.id===id),q:cart[id]}));
+const total = () => entries().reduce((s,e)=>s+e.it.p*e.q,0);
+function summary(){
+  const n = entries().reduce((s,e)=>s+e.q,0);
+  $("bar").style.display = n ? "block" : "none";
+  $("cnt").textContent = `View order (${n} ${n===1?"item":"items"})`;
+  $("sub").textContent = money(total());
+}
+function lines(){
+  const e = entries();
+  if(!e.length){ $("sheet").classList.remove("open"); return; }
+  $("lines").innerHTML = e.map(({it,q})=>`<div class="row"><span>${q} × ${it.n}</span><span>${money(it.p*q)}</span></div>`).join("");
+  $("total").textContent = money(total());
+}
+document.addEventListener("click",e=>{
+  const b = e.target.closest("[data-id]");
+  if(b) change(b.dataset.id, +b.dataset.d);
+});
+$("open").onclick = ()=>{ $("opanel").style.display=""; $("rpanel").style.display="none"; lines(); $("sheet").classList.add("open"); };
+$("close").onclick = ()=> $("sheet").classList.remove("open");
+$("sheet").addEventListener("click",e=>{ if(e.target.id==="sheet") $("sheet").classList.remove("open"); });
+
+$("send").onclick = ()=>{
+  const name = $("name").value.trim(), table = $("table").value.trim(), addr = $("addr").value.trim(), note = $("note").value.trim();
+  const del = mode === "delivery";
+  if(!name || (del ? !addr : !table)){ $("err").textContent = del ? "Enter your name and delivery address to send the order." : "Enter your name and table number to send the order."; return; }
+  $("err").textContent = "";
+  let msg = `*New order – ${CONFIG.name}*\n*Type: ${del ? "Delivery" : "Dine-in"}*\nName: ${name}\n` + (del ? `Address: ${addr}\n\n` : `Table: ${table}\n\n`);
+  entries().forEach(({it,q})=>{ msg += `${q} x ${it.n} – ${money(it.p*q)}\n`; });
+  msg += `\n*Total: ${money(total())}*`;
+  if(note) msg += `\nNotes: ${note}`;
+  const code = (name.replace(/[^a-z]/gi,"").slice(0,3).toUpperCase()||"CUS") + Math.floor(100+Math.random()*900);
+  msg += `\nReferral code: ${code}`;
+  window.open(`https://wa.me/${CONFIG.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`,"_blank");
+  Object.keys(cart).forEach(k=>delete cart[k]);
+  all.forEach(updateCtl); summary();
+  showReward(code);
+};
+
+function showReward(code){
+  const url = location.href.split("#")[0];
+  const text = `I just ate at ${CONFIG.name}! Order from their menu: ${url} (use my code ${code})`;
+  const wa = n => `https://wa.me/${CONFIG.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent(n)}`;
+  $("opanel").style.display = "none"; $("rpanel").style.display = "block";
+  $("rcode").textContent = code;
+  $("rtext").textContent = `Post about us and get ${CONFIG.reward}.`;
+  $("rrules").textContent = `Valid for ${CONFIG.validDays} days. One reward per phone number. Our staff check your screenshot.`;
+  $("shWA").onclick = async ()=>{
+    try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+    window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+  };
+  $("shFB").onclick = ()=> window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url),"_blank");
+  $("cp").onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(text); $("cp").textContent = "Copied"; }
+    catch(e){ $("cp").textContent = "Copy not available, use Share"; }
+  };
+  $("claim").onclick = ()=> window.open(wa(`Hi! I shared ${CONFIG.name} on my status. Code ${code}. Screenshot attached, please confirm my reward.`),"_blank");
+  $("rdone").onclick = ()=> $("sheet").classList.remove("open");
+}
+
+/* highlight active category tab */
+const io = new IntersectionObserver(es=>{
+  es.forEach(en=>{ if(en.isIntersecting){
+    document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id));
+  }});
+},{rootMargin:"-30% 0px -60% 0px"});
+
+let mode = null;
+function go(m){
+  mode = m;
+  const isMenu = m === "dine" || m === "delivery";
+  $("home").hidden = !!m; $("menuwrap").hidden = !isMenu; $("book").hidden = m !== "book";
+  $("tblWrap").hidden = m !== "dine"; $("addrWrap").hidden = m !== "delivery";
+  if(isMenu) summary(); else $("bar").style.display = "none";
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+document.querySelectorAll(".back").forEach(b=>b.onclick=()=>go(null));
+$("bdate").min = new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+$("bsend").onclick = ()=>{
+  const n=$("bname").value.trim(), d=$("bdate").value, t=$("btime").value, g=$("bguests").value, note=$("bnote").value.trim();
+  if(!n || !d || !t || !g){ $("berr").textContent = "Enter your name, date, time and number of guests."; return; }
+  $("berr").textContent = "";
+  const num = (CONFIG.bookingWhatsapp || CONFIG.whatsapp).replace(/\D/g,"");
+  let msg = `*Table booking request – ${CONFIG.name}*\nName: ${n}\nDate: ${d}\nTime: ${t}\nGuests: ${g}`;
+  if(note) msg += `\nNote: ${note}`;
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`,"_blank");
+  $("bdone").hidden = false;
+  $("bdone").textContent = "Press send in WhatsApp. Your table is reserved only after we reply and confirm. " + CONFIG.advanceNote;
+};
+render(); go(null);
+document.querySelectorAll("section").forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
